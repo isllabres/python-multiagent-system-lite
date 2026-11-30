@@ -24,6 +24,18 @@ that,
 [python-multiagent-system](https://github.com/isllabres/python-multiagent-system) adds
 spec-driven (OpenSpec) changes and a generated wiki on top of the same idea.
 
+## Contents
+
+- [Install into an existing project](#install-into-an-existing-project)
+  - [Before you start](#before-you-start)
+- [First run in a repository: learning your commit style](#first-run-in-a-repository-learning-your-commit-style)
+- [The three agents](#the-three-agents)
+- [Commands](#commands)
+- [Skills](#skills)
+- [Staying up to date, and sending improvements back](#staying-up-to-date-and-sending-improvements-back)
+- [Scope](#scope)
+- [Reliability patterns this layer follows](#reliability-patterns-this-layer-follows)
+
 ## Install into an existing project
 
 Requirements: [OpenCode](https://opencode.ai), `git`. No particular Python toolchain is assumed
@@ -262,3 +274,9 @@ added once these two pieces named the gap:
 - **Short output on purpose.** Findings are capped at a few real ones ("three real findings beat
   thirty nitpicks"), and reports stay to a line or two — what changes a decision, not everything
   that happened.
+- **The ratchet only tightens.** The reviewer treats any unjustified weakening of the project's
+  own lint, type-check, test or CI config (a new `noqa` without a reason, a disabled rule,
+  `continue-on-error: true`, a deselected test) as a blocker, and names a lint/type/CI rule to
+  add when a finding is one that tooling could catch automatically next time — hardening the
+  repository itself instead of relying on a model reading `python-standards` carefully on every
+  future diff.
