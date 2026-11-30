@@ -31,7 +31,12 @@ change goes in a finding instead.
    commands — whatever `pyproject.toml`/`setup.cfg`/`tox.ini`/CI config already use (`uv run
    pytest`, plain `pytest`, `poetry run pytest`, …; `python-standards` has how to find them),
    again if anything looks flaky. The type checker is advisory: a finding only when it reveals a
-   real defect, never just a gap in annotations.
+   real defect, never just a gap in annotations. Check the diff itself for touches to that
+   tooling's own config (lint/type/test/CI files) — a new `noqa`/`type: ignore` without a code
+   and reason, a rule disabled or its severity lowered, `continue-on-error: true`,
+   `--exit-zero`, a test deselected instead of fixed — the bar only tightens, so any of these
+   needs a stated reason in the diff or it's a blocker, never something to wave through as
+   incidental.
 4. **The Python.** Walk the diff against the base branch through `python-standards`: structure,
    typing, error handling, the traps, and whatever the project's own conventions already settle.
    Then what only the whole diff shows: logic repeated across commits, inconsistent interfaces,
@@ -43,11 +48,17 @@ change goes in a finding instead.
 ## Findings
 
 `[severity] path:line — what is wrong — the consequence — what you expect instead`, with the fix
-in a line or two at most; you never write the patch.
+in a line or two at most; you never write the patch. When the mistake is one a lint rule, type
+check, or a project-level test could catch automatically on every future change (a silent
+`except`, an unseeded random call, `print` instead of `logging`, a banned call) and the project's
+own tooling doesn't already catch it, add one line naming that: the project's own check should
+catch it next time, not just this instance — so the fix doesn't depend on every future diff being
+read this carefully again. That's still a finding for the implementer to act on, not code you
+write yourself.
 
 | Severity | Meaning | Handling |
 |---|---|---|
-| **blocker** | Wrong, unsafe, or unreproducible in a way a test won't catch: a weakened test, a red suite, a hardcoded green, a flaky check, unseeded randomness, a mutable default, a silent `except`, a leaked resource, `eval`/`pickle` on external input, lint errors | Fixed before the change is accepted |
+| **blocker** | Wrong, unsafe, or unreproducible in a way a test won't catch: a weakened test, a red suite, a hardcoded green, a flaky check, unseeded randomness, a mutable default, a silent `except`, a leaked resource, `eval`/`pickle` on external input, lint errors, an unjustified weakening of lint/type/test/CI config | Fixed before the change is accepted |
 | **relevant** | Verified by nobody, or costly to the next maintainer: scope beyond the ask, an unannotated public function, duplication, `print` instead of `logging`, hardcoded configuration | Fixed, or the reason recorded; if you still disagree, both positions go to the manager |
 | **minor** | Polish and preference | One line; never blocks |
 
